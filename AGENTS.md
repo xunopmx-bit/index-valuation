@@ -80,7 +80,7 @@
 用户提供当日螺丝钉估值表（5 板块全量，星级标注）→ 与系统**同日 dataDate** 的历史快照对照 → 追加校准记录 → 部署。
 
 **步骤**：
-1. `git fetch` 看远程是否被 Actions 推进；用 `site/data/history/<归档日>.json`，其 `dataDate` 必须与螺丝钉表日期一致才可对照。
+1. `git fetch` 看远程是否被 Actions 推进；**按 `dataDate` 选快照，不要按归档文件名选**：表头 X → 取 `dataDate=X` 的那份（通常为 X+1 归档，周五表取次周一归档，节假日顺延）。12-22 纠偏前误取「归档日=表日期」的快照，导致整体差一个交易日（见 calibration.history 同日「口径纠偏」条）。
 2. 对 30 只 peFactor 指数 + 5 只 pbFactor 指数算实测比值（螺丝钉值/系统值）vs factors 偏差。持仓 11 只逐一列出；非持仓报 max/avg。
 3. 偏差全部 <5% → 因子不动，只追加 `calibration.js` history 一条（date=表日期、source、note 含结论）。
 4. **晚间蛋卷已翻新 dataDate 时不要重跑 fetch.js**（会覆盖当日 09:xx 已归档的快照）。改用**注入法**：node 脚本把 calibration 整体写入 `valuations.json` 与对应历史快照的 `.calibration` 字段（每文件仅 +几行 diff）。
